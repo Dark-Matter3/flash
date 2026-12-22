@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Build the Cloudflare Workers Static Assets bundle for flash.innkeray.com.
+#
+# Usage (Cloudflare build command):  bash scripts/build-cloudflare.sh
+# Deploy command (unchanged):        npx wrangler deploy --assets ./dist --name flash --compatibility-date 2026-12-21
+#
+# Reads the GitHub Pages sources and writes ONLY to the output directory.
+# Source files are never modified. The output directory is replaced only after the whole build succeeds.
+# Set OUT_DIR to build somewhere else (used for tests); default is <repo>/dist.
+#
+# The site stays noindex (via _headers) until the migration is ready; remove that line deliberately later.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+OUT="${OUT_DIR:-$ROOT/dist}"
+OUT="${OUT%/}"
+
+case "$OUT" in
+  ""|"/"|"$ROOT") echo "build-cloudflare: refusing unsafe output directory '$OUT'" >&2; exit 2 ;;
+esac
+
+mkdir -p "$(dirname "$OUT")"
+STAGE="$(mktemp -d "${OUT}.build.XXXXXX")"
+cleanup() { rm -rf -- "$STAGE"; }
+trap cleanup EXIT
+
+cd "$ROOT"
+mkdir -p "$STAGE/assets" "$STAGE/js" "$STAGE/data"
+
+cp index.html privacy.html terms.html styles.css demo.css script.js demo.js "$STAGE/"
+cp assets/*.png assets/*.svg "$STAGE/assets/"
+cp js/*.js "$STAGE/js/"
+cp data/play-installs.json "$STAGE/data/"
+
+python3 - "$STAGE" <<'PY_BUILD'
+import re
+import sys
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+dist = Path(sys.argv[1])
+old = 'https://dark-matter3.github.io/flash/'
+new = 'https://flash.innkeray.com/'
+
+# page -> clean production route
+routes = {
+    'index.html': new,
+    'privacy.html': new + 'privacy',
+    'terms.html': new + 'terms',
+}
+
+canonical_re = re.compile(r'<link rel="canonical" href="([^"]+)">')
+
+for name, route in routes.items():
+    path = dist / name
+    html = path.read_text(encoding='utf-8')
+
+    # Accept exactly the known source states: the legacy GitHub Pages canonical, or the already
+    # prepared production canonical with the .html suffix. Anything else stops the build.
+    legacy = old if name == 'index.html' else old + name
+    prepared = new if name == 'index.html' else new + name
+    found = canonical_re.findall(html)
+    if len(found) != 1 or found[0] not in {legacy, prepared, route}:
+        sys.exit('Unexpected canonical source in %s: %r' % (name, found))
+
+    html = canonical_re.sub('<link rel="canonical" href="%s">' % route, html, count=1)
+    html = html.replace(old, new)
+    html = html.replace('href="privacy.html"', 'href="/privacy"')
+    html = html.replace('href="terms.html"', 'href="/terms"')
+    # Absolute production links that still carry the .html suffix.
+    html = html.replace(new + 'privacy.html', new + 'privacy')
+    html = html.replace(new + 'terms.html', new + 'terms')
+
+    if 'github.io' in html:
+        sys.exit('Legacy host still present in ' + name)
+    if canonical_re.findall(html) != [route]:
+        sys.exit('Canonical check failed for ' + name)
+    path.write_text(html, encoding='utf-8')
+
+sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
+sitemap += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+sitemap += ''.join('  <url><loc>' + escape(u) + '</loc></url>\n' for u in routes.values())
+sitemap += '</urlset>\n'
+(dist / 'sitemap.xml').write_text(sitemap, encoding='utf-8')
+
+(dist / 'robots.txt').write_text(
+    'User-agent: *\nDisallow:\nSitemap: ' + new + 'sitemap.xml\n', encoding='utf-8')
+PY_BUILD
+
+# Temporary: keep the new hostname out of search results until the migration is ready.
+printf '/*\n  X-Robots-Tag: noindex\n' > "$STAGE/_headers"
+
+chmod 755 "$STAGE"
+rm -rf -- "$OUT"
+mv -- "$STAGE" "$OUT"
+trap - EXIT
+echo "build-cloudflare: wrote $(find "$OUT" -type f | wc -l) files to $OUT"
