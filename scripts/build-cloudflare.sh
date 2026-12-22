@@ -15,9 +15,30 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${OUT_DIR:-$ROOT/dist}"
 OUT="${OUT%/}"
 
-case "$OUT" in
-  ""|"/"|"$ROOT") echo "build-cloudflare: refusing unsafe output directory '$OUT'" >&2; exit 2 ;;
-esac
+# The output directory is deleted and recreated, so only two targets are accepted:
+#   1. <repo>/dist (the default and the Cloudflare case; an existing dist is replaced), or
+#   2. for tests, a NEW directory (it must not exist yet) strictly inside the dedicated
+#      workspace <tmp>/flash-cloudflare-build/, where <tmp> is $TMPDIR or /tmp.
+# Anything else (a source folder, the repo root, $HOME, an existing directory such as /tmp itself
+# or another project's files) is refused, so an unrelated temporary file can never be overwritten.
+if [ -z "$OUT" ]; then echo "build-cloudflare: empty output directory" >&2; exit 2; fi
+OUT="$(realpath -m -- "$OUT")"
+WORKSPACE="$(realpath -m -- "${TMPDIR:-/tmp}")/flash-cloudflare-build"
+SAFE=0
+if [ "$OUT" = "$ROOT/dist" ]; then
+  SAFE=1
+else
+  case "$OUT" in
+    "$WORKSPACE"/?*)
+      if [ ! -e "$OUT" ] && [ ! -L "$OUT" ]; then
+        case "$ROOT/" in "$OUT"/*) ;; *) case "$OUT/" in "$ROOT"/*) ;; *) SAFE=1 ;; esac ;; esac
+      fi ;;
+  esac
+fi
+if [ "$SAFE" -ne 1 ]; then
+  echo "build-cloudflare: refusing output directory '$OUT' (allowed: $ROOT/dist, or a new directory under $WORKSPACE)" >&2
+  exit 2
+fi
 
 mkdir -p "$(dirname "$OUT")"
 STAGE="$(mktemp -d "${OUT}.build.XXXXXX")"
