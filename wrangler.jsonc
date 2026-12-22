@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers Static Assets deployment for https://flash.innkeray.com/
+  // Build first: bash scripts/build-cloudflare.sh   (writes ./dist)
+  "name": "flash",
+  "compatibility_date": "2026-12-21",
+  "assets": { "directory": "./dist" },
+  // Serve only the custom domain. Without these two lines Wrangler can turn the
+  // *.workers.dev address and preview URLs back on at every deploy.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "flash.innkeray.com", "custom_domain": true }]
+}
