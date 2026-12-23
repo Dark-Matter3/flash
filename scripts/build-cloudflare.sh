@@ -8,7 +8,7 @@
 # Source files are never modified. The output directory is replaced only after the whole build succeeds.
 # Set OUT_DIR to build somewhere else (used for tests); default is <repo>/dist.
 #
-# The site stays noindex (via _headers) until the migration is ready; remove that line deliberately later.
+# Production output is indexable; robots.txt and the canonical sitemap are generated below.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -107,9 +107,6 @@ sitemap += '</urlset>\n'
 (dist / 'robots.txt').write_text(
     'User-agent: *\nDisallow:\nSitemap: ' + new + 'sitemap.xml\n', encoding='utf-8')
 PY_BUILD
-
-# Temporary: keep the new hostname out of search results until the migration is ready.
-printf '/*\n  X-Robots-Tag: noindex\n' > "$STAGE/_headers"
 
 chmod 755 "$STAGE"
 rm -rf -- "$OUT"
