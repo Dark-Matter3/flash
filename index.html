@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-measure>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,9 +23,8 @@
     <meta name="twitter:image:alt" content="Flash wordmark and Practice English and Spanish beside the Android home screen with its orange Play button.">
     <link rel="stylesheet" href="styles.css?v=play-installs-1">
     <link rel="stylesheet" href="demo.css?v=9a4297c">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600&family=Inter:wght@400;500;600&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/fonts/fonts.css">
+    <link rel="stylesheet" href="consent.css">
 </head>
 <body>
 
@@ -194,6 +193,7 @@
                     <a href="privacy.html">Privacy Policy</a>
                     <a href="terms.html">Terms of Service</a>
                     <a href="#account-deletion">Account Deletion</a>
+                    <button type="button" class="footer-consent" data-consent-open>Cookie settings</button>
                 </div>
             </div>
             <div class="footer-bottom">
@@ -209,7 +209,7 @@
             <h2 id="ios-waitlist-title" class="modal-title">Request iPhone beta access</h2>
             <p id="ios-waitlist-description" class="modal-subtitle">We’ll email you a TestFlight invitation when a testing spot is available.</p>
 
-            <form id="ios-waitlist-form" novalidate>
+            <form id="ios-waitlist-form" method="post" novalidate>
                 <div class="form-group">
                     <label for="ios-waitlist-email">Email address</label>
                     <input type="email" id="ios-waitlist-email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required>
@@ -220,20 +220,16 @@
                 <p class="form-success" id="ios-waitlist-success" role="status" aria-live="polite" hidden></p>
                 <p class="form-submit-error" id="ios-waitlist-submit-error" role="alert" aria-live="assertive" hidden></p>
             </form>
-            <p class="modal-privacy"><a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
+            <p class="modal-privacy">We store your email address with Google Firebase to send your invitation. Ask us to delete it at any time. Privacy policy: <a href="privacy.html#waitlist" target="_blank" rel="noopener">English</a> · <a href="privacy-tr.html#waitlist" target="_blank" rel="noopener" lang="tr">Türkçe</a> · <a href="privacy-es.html#waitlist" target="_blank" rel="noopener" lang="es">Español</a></p>
         </div>
     </div>
 
-    <!-- Firebase Web SDK (compat) — public client config, no secrets -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
-    
     <!-- Founder Infra Kit Modules -->
     <script src="js/logger.js"></script>
     <script src="js/theme.js"></script>
     
-    <script src="script.js?v=play-installs-2"></script>
+    <script src="consent.js?v=1"></script>
+    <script src="script.js?v=consent-1"></script>
     <script defer src="demo.js?v=9a4297c"></script>
 </body>
 </html>

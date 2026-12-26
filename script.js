@@ -1,36 +1,70 @@
 // Flash landing page navigation and iOS waitlist modal.
 
-// Firebase Web SDK init — public client config, safe to commit.
+// Firebase is loaded only when someone opens the waitlist form, and only for
+// storing the request. Analytics is handled by consent.js.
 //
-// SECURITY NOTE — Firebase Browser API key:
-// This is the Firebase Browser key (appId: web:907269c6aaba5a729c82b8).
-// It is NOT the Android key and NOT a service account secret.
-// Firebase Web config is intentionally public — the key alone grants no
-// privileged access. Security is enforced at two layers:
-//   1. Google Cloud Console → API Keys → Browser key must be restricted
-//      to HTTP referrers: your domain(s) only (e.g. dark-matter3.github.io/flash/*)
-//   2. Firestore Security Rules allow validated creates in waitlistLeads only.
-//      All reads, updates, and deletes are blocked.
-// GitHub secret scanning alert: resolve as "used in client-side code" /
-// "false positive" after confirming the Browser key has HTTP referrer
-// restrictions applied in Google Cloud Console.
-(function initFirebase() {
-  if (typeof firebase === 'undefined') return;
-  if (firebase.apps && firebase.apps.length) return;
-  firebase.initializeApp({
-    apiKey: 'AIzaSyDuDnt-6VJFrThgdmRNcGuQmWK5Hj9Olog',
-    authDomain: 'flash-963ad.firebaseapp.com',
-    projectId: 'flash-963ad',
-    storageBucket: 'flash-963ad.firebasestorage.app',
-    messagingSenderId: '1051704761257',
-    appId: '1:1051704761257:web:907269c6aaba5a729c82b8',
-    measurementId: 'G-M48DC2MH5L',
+// SECURITY NOTE — this is the public Firebase Browser key, not a secret.
+// Firestore Security Rules allow validated creates in waitlistLeads only.
+const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+let waitlistStore = null;
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const tag = document.createElement('script');
+    tag.src = src;
+    tag.onload = resolve;
+    tag.onerror = () => {
+      tag.remove();
+      reject(new Error('script_unavailable'));
+    };
+    document.head.appendChild(tag);
   });
-  // Init Analytics (only in browser, not during server-side render)
-  if (typeof window !== 'undefined' && firebase.analytics) {
-    firebase.analytics();
+}
+
+function loadWaitlistStore() {
+  if (!waitlistStore) {
+    waitlistStore = (async () => {
+      if (!window.firebase?.firestore) {
+        await loadScript(FIREBASE_SDK + 'firebase-app-compat.js');
+        await loadScript(FIREBASE_SDK + 'firebase-firestore-compat.js');
+      }
+      if (!window.firebase.apps.length) {
+        window.firebase.initializeApp({
+          apiKey: 'AIzaSyDuDnt-6VJFrThgdmRNcGuQmWK5Hj9Olog',
+          authDomain: 'flash-963ad.firebaseapp.com',
+          projectId: 'flash-963ad',
+          appId: '1:1051704761257:web:907269c6aaba5a729c82b8',
+        });
+      }
+      return window.firebase;
+    })().catch((error) => {
+      waitlistStore = null;
+      throw error;
+    });
   }
-})();
+  return waitlistStore;
+}
+
+/** Never pass an email address or a name. */
+function logEvent(eventName, params) {
+  window.FlashConsent?.track(eventName, params);
+}
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href*="play.google.com"]');
+  if (!link) return;
+  const area = link.closest('.navbar, .hero, footer, #flash-demo');
+  logEvent('play_store_click', {
+    link_location: area ? area.id || area.className.split(' ')[0] || 'footer' : 'page',
+  });
+});
+
+let demoEngaged = false;
+document.addEventListener('click', (event) => {
+  if (demoEngaged || !event.target.closest('#flash-demo button')) return;
+  demoEngaged = true;
+  logEvent('demo_engaged');
+}, true);
 
 async function initInstallCounter() {
   const counter = document.querySelector('#install-counter');
@@ -158,6 +192,7 @@ initInstallCounter().catch((error) => {
       modal.hidden = false;
       document.body.style.overflow = 'hidden';
       if (emailInput) emailInput.focus();
+      loadWaitlistStore().catch(() => {});
       logEvent('ios_beta_request_modal_opened');
     }
 
@@ -224,16 +259,6 @@ initInstallCounter().catch((error) => {
       submitError.hidden = !message;
     }
 
-    function logEvent(eventName, params) {
-      try {
-        if (typeof firebase !== 'undefined' && firebase.analytics) {
-          firebase.analytics().logEvent(eventName, params || {});
-        }
-      } catch (error) {
-        // Analytics failures do not block the waitlist flow.
-      }
-    }
-
     if (emailInput) {
       emailInput.addEventListener('input', function () {
         if (emailInput.value.trim()) clearError();
@@ -256,11 +281,6 @@ initInstallCounter().catch((error) => {
           return;
         }
 
-        if (typeof firebase === 'undefined' || !firebase.firestore) {
-          setSubmitError('iPhone beta requests are temporarily unavailable. Please try again later.');
-          return;
-        }
-
         const originalButtonText = submitButton ? submitButton.textContent : 'Request access';
         if (submitButton) {
           submitButton.disabled = true;
@@ -268,6 +288,7 @@ initInstallCounter().catch((error) => {
         }
 
         try {
+          const firebase = await loadWaitlistStore();
           const db = firebase.firestore();
           await db.collection('waitlistLeads').add({
             email,

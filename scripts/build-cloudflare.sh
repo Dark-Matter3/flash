@@ -48,7 +48,9 @@ trap cleanup EXIT
 cd "$ROOT"
 mkdir -p "$STAGE/assets" "$STAGE/js" "$STAGE/data"
 
-cp index.html privacy.html terms.html styles.css demo.css script.js demo.js "$STAGE/"
+cp index.html privacy.html privacy-tr.html privacy-es.html terms.html styles.css demo.css consent.css consent.js script.js demo.js "$STAGE/"
+mkdir -p "$STAGE/assets/fonts"
+cp assets/fonts/* "$STAGE/assets/fonts/"
 cp assets/*.png assets/*.svg "$STAGE/assets/"
 cp js/*.js "$STAGE/js/"
 cp data/play-installs.json "$STAGE/data/"
@@ -67,6 +69,8 @@ new = 'https://flash.innkeray.com/'
 routes = {
     'index.html': new,
     'privacy.html': new + 'privacy',
+    'privacy-tr.html': new + 'privacy-tr',
+    'privacy-es.html': new + 'privacy-es',
     'terms.html': new + 'terms',
 }
 
@@ -88,6 +92,9 @@ for name, route in routes.items():
     html = html.replace(old, new)
     html = html.replace('href="privacy.html"', 'href="/privacy"')
     html = html.replace('href="terms.html"', 'href="/terms"')
+    for page in ('privacy', 'privacy-tr', 'privacy-es'):
+        for suffix in ('"', '#'):
+            html = html.replace('href="%s.html%s' % (page, suffix), 'href="/%s%s' % (page, suffix))
     # Absolute production links that still carry the .html suffix.
     html = html.replace(new + 'privacy.html', new + 'privacy')
     html = html.replace(new + 'terms.html', new + 'terms')

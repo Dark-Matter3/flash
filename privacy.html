@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy - Flash Vocabulary App</title>
-    <meta name="description" content="Learn how Flash handles personal information, analytics, advertising, subscriptions, and privacy choices.">
+    <title>Privacy Policy - Flash</title>
+    <meta name="description" content="How Flash handles personal information on its website and in its app, including cookies and privacy choices.">
     <link rel="canonical" href="https://flash.innkeray.com/privacy">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="consent.css">
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
@@ -63,41 +64,60 @@
             text-decoration: none;
             color: #6C63FF;
         }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+        .table-wrap { overflow-x: auto; }
+        body { color: #333; }
     </style>
 </head>
 <body>
     <div class="container">
         <a href="https://flash.innkeray.com/" class="back-link">← Back to Flash</a>
-
+        <p>English · <a href="privacy-tr.html" lang="tr">Türkçe</a> · <a href="privacy-es.html" lang="es">Español</a></p>
         <h1>Privacy Policy</h1>
-        <p class="effective-date">Effective Date: September 26, 2026</p>
+        <p class="effective-date">Last updated: December 26, 2026</p>
+        <p>This policy covers two things separately: <a href="#website">visitors to flash.innkeray.com</a> and <a href="#app">users of the Flash mobile app</a>. Flash is built by Eray Korkmaz as part of Innkeray, who is responsible for the data described here. Contact: <a href="mailto:innkeray@gmail.com">innkeray@gmail.com</a>.</p>
 
-        <h2>1. Introduction</h2>
-        <p>Welcome to Flash ("we," "our," or "us"). We are committed to protecting your privacy and ensuring you have a positive experience using our vocabulary learning application. This Privacy Policy explains how we collect, use, disclose, and safeguard your information.</p>
+        <h2 id="website">A. Website visitors</h2>
+        <h3 id="cookies">Cookies and browser storage</h3>
+        <p>Without your permission the website sets no analytics cookies and loads no Google Analytics code.</p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Name</th><th scope="col">Type and provider</th><th scope="col">Purpose</th><th scope="col">When</th><th scope="col">How long</th></tr></thead><tbody><tr><td>flash-consent</td><td>Local storage, this site</td><td>Remembers your cookie choice</td><td>When you choose</td><td>Until you clear it</td></tr><tr><td>flash-pages-theme-mode</td><td>Local storage, this site</td><td>Remembers light or dark theme</td><td>Only if you press the theme button</td><td>Until you clear it</td></tr><tr><td>_ga, _ga_M48DC2MH5L</td><td>Cookies, Google Analytics</td><td>Tells visits and visitors apart</td><td>Only after you accept analytics</td><td>Up to 400 days; removed if you withdraw</td></tr><tr><td>firebase-heartbeat-database</td><td>IndexedDB, Google Firebase</td><td>Technical record kept by the Firebase library</td><td>Only if you open the iPhone beta form</td><td>Until you clear it</td></tr></tbody></table></div>
+        <h3 id="analytics">Analytics and attribution (only with your consent)</h3>
+        <p>We use Google Analytics 4 to measure:</p>
+        <ul><li>visits to the home page, the page address including campaign tags (for example utm_source) and the site that referred you (for example Reddit);</li><li>first use of the demo;</li><li>clicks to Google Play;</li><li>opening and submitting the iPhone beta form.</li></ul>
+        <p>We never send your email address or name to Analytics. Google also receives technical data such as your IP address, browser and device type. Advertising features are switched off.</p>
+        <h3>Changing or withdrawing your choice</h3>
+        <p>Use <button type="button" class="footer-consent" data-consent-open>Cookie settings</button> here or at the bottom of the home page. Withdrawing removes the analytics cookies and stops measurement. Refusing does not affect the demo, links, theme or beta form.</p>
+        <h3 id="waitlist">iPhone beta waitlist</h3>
+        <ul><li>What we store: your email address, the fact that you asked for beta access, the page it came from and the time.</li><li>Why: to send you a TestFlight invitation when a testing place is available.</li><li>Where: Google Firebase (Cloud Firestore).</li><li>How long: no fixed deletion period has been set. You can ask us to delete your address at any time by writing to <a href="mailto:innkeray@gmail.com">innkeray@gmail.com</a>.</li></ul>
+        <h3>Service providers and international transfers</h3>
+        <ul><li><strong>Cloudflare</strong> hosts the website and processes technical request data, including your IP address. Cloudflare also adds its Web Analytics script to the pages to measure traffic and performance. We saw it set no cookie. It is added by the hosting service and is not controlled by the cookie settings.</li><li><strong>Google</strong>: Analytics (only with consent) and Firebase (beta form). The Firebase code is downloaded from Google when you open the form.</li></ul>
+        <p>These providers may process data outside your country, including in the United States.</p>
 
-        <h2>2. Information We Collect</h2>
+        <h2 id="app">B. Mobile app users</h2>
+        <h3>Information We Collect</h3>
 
-        <h3>2.1 Information You Provide</h3>
+        <h3>Information You Provide</h3>
         <ul>
             <li><strong>Account Information:</strong> Email address, display name, and profile picture when you create an account</li>
             <li><strong>Learning Preferences:</strong> Your selected learning goals, difficulty level, and daily targets</li>
             <li><strong>User Content:</strong> Custom vocabulary lists, collections, and favorites you create</li>
         </ul>
 
-        <h3>2.2 Information Collected Automatically</h3>
+        <h3>Information Collected Automatically</h3>
         <ul>
             <li><strong>Usage Data:</strong> Questions answered, accuracy rates, time spent learning, streaks, and progress metrics</li>
             <li><strong>Device Information:</strong> Device type, operating system, app version, and unique device identifiers</li>
             <li><strong>Analytics:</strong> App performance, crash reports, and feature usage patterns</li>
         </ul>
 
-        <h3>2.3 Information from Third Parties</h3>
+        <h3>Information from Third Parties</h3>
         <ul>
             <li><strong>Authentication Providers:</strong> If you sign in with Google or Apple, we receive your basic profile information</li>
             <li><strong>Payment Processors:</strong> We use RevenueCat and platform app stores to process subscriptions; we do not store payment card details</li>
         </ul>
 
-        <h2>3. How We Use Your Information</h2>
+        <h3>How We Use Your Information</h3>
         <ul>
             <li>Provide and personalize your learning experience</li>
             <li>Track your progress and adapt difficulty to your skill level</li>
@@ -109,7 +129,7 @@
             <li>Comply with legal obligations</li>
         </ul>
 
-        <h2>4. Data Sharing</h2>
+        <h3>Data Sharing</h3>
         <p>We do not sell your personal information. We may share data with:</p>
         <ul>
             <li><strong>Service Providers:</strong> Firebase (authentication, database), Google Analytics, AdMob (for free tier ads), RevenueCat (subscriptions)</li>
@@ -117,29 +137,17 @@
             <li><strong>Business Transfers:</strong> In connection with a merger, acquisition, or sale of assets</li>
         </ul>
 
-        <h2>5. Advertising</h2>
+        <h3>Advertising</h3>
         <p>Free users may see advertisements powered by Google AdMob. Ads are served based on non-personalized targeting by default. Premium subscribers do not see ads.</p>
 
-        <h2>6. Data Retention</h2>
+        <h3>Data Retention</h3>
         <ul>
             <li><strong>Account Data:</strong> Retained while your account is active and deleted after you request deletion</li>
             <li><strong>Learning Progress:</strong> Retained while your account is active</li>
             <li><strong>Anonymous Analytics:</strong> Retained for a limited period under our analytics settings</li>
         </ul>
 
-        <h2>7. Your Rights</h2>
-        <p>Depending on your location, you may have rights to:</p>
-        <ul>
-            <li>Access your personal data</li>
-            <li>Correct inaccurate data</li>
-            <li>Delete your account and data</li>
-            <li>Export your data</li>
-            <li>Opt out of marketing communications</li>
-            <li>Restrict processing of your data</li>
-        </ul>
-        <p>To exercise these rights, contact us at the email below or use the in-app settings.</p>
-
-        <h2>8. Data Security</h2>
+        <h3>Data Security</h3>
         <p>We implement industry-standard security measures including:</p>
         <ul>
             <li>Encryption in transit (TLS/SSL)</li>
@@ -148,24 +156,20 @@
             <li>Regular security audits</li>
         </ul>
 
-        <h2>9. Children's Privacy</h2>
+        <h3>Children's Privacy</h3>
         <p>Flash is not directed to children under 13. We do not knowingly collect personal information from children under 13. If you believe we have collected such information, please contact us immediately.</p>
 
-        <h2>10. International Data Transfers</h2>
+        <h3>International Data Transfers</h3>
         <p>Your data may be transferred to and processed in countries other than your own, including the United States where our service providers operate. We ensure appropriate safeguards are in place.</p>
 
-        <h2>11. Changes to This Policy</h2>
+        <h3>Changes to This Policy</h3>
         <p>We may update this Privacy Policy periodically. We will notify you of material changes via the app or email. Continued use after changes constitutes acceptance.</p>
 
-        <h2>12. Contact Us</h2>
-        <div class="contact-info">
-            <p>If you have questions about this Privacy Policy or our data practices, contact us at:</p>
-            <p><strong>Email:</strong> <a href="mailto:innkeray@gmail.com">innkeray@gmail.com</a></p>
-        </div>
-
-        <p style="margin-top: 30px; color: #666; font-size: 14px;">
-            This privacy policy was last updated on January 16, 2026.
-        </p>
+        <h2>C. Your rights and contact</h2>
+        <p>Depending on where you live, including under Turkey's Law No. 6698 (KVKK) and the EU General Data Protection Regulation, you may have the right to:</p>
+        <ul><li>learn whether your data is processed and access it;</li><li>correct inaccurate data;</li><li>delete your data or account;</li><li>export your data;</li><li>object to or restrict processing, and withdraw consent;</li><li>complain to your data protection authority (in Turkey, the Personal Data Protection Authority).</li></ul>
+        <p>To use these rights, write to <a href="mailto:innkeray@gmail.com">innkeray@gmail.com</a> or use the settings in the app.</p>
     </div>
+    <script src="consent.js?v=1"></script>
 </body>
 </html>

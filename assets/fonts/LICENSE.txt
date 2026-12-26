@@ -1,0 +1,3 @@
+Barlow, Inter and Sora are distributed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org). Copyright their respective authors (The Barlow, Inter
+and Sora Project Authors). Files taken from Google Fonts on 2026-12-26.
