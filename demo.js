@@ -160,6 +160,8 @@
   };
 
   // Constants
+  // A short first try: each missed question comes back once, then the demo ends.
+  const QUESTIONS_PER_SESSION = 8;
   const SWIPE_THRESHOLD = 80;
   const FEEDBACK_DELAY = 800;
   const CARD_ROTATE_FACTOR = 0.1;
@@ -418,7 +420,7 @@
       streak: 0,
       highStreak: 0,
       answered: false,
-      questionOrder: shuffleArray([...QUESTIONS]),
+      questionOrder: shuffleArray([...QUESTIONS]).slice(0, QUESTIONS_PER_SESSION),
       missedQuestions: [],
     };
 
@@ -518,7 +520,7 @@
     } else {
       state.streak = 0;
       // Micro-spaced repetition: reinsert wrong question
-      if (!state.missedQuestions.includes(question.id)) {
+      if (!question.id.endsWith('_retry') && !state.missedQuestions.includes(question.id)) {
         state.missedQuestions.push(question.id);
         const reinsertIndex = Math.min(
           state.currentIndex + 3,
@@ -629,8 +631,8 @@
           }
         </p>
         <p class="flash-demo__complete-beta">
-          🧪 This was just a taste!<br>
-          <a href="https://play.google.com/store/apps/details?id=com.flashtech.flash" target="_blank" rel="noopener">Download Flash on Google Play</a> for 1000+ questions & full features.
+          <a class="flash-demo__complete-button" href="https://play.google.com/store/apps/details?id=com.flashtech.flash" target="_blank" rel="noopener">Get Flash on Google Play</a>
+          <span>Keep practicing in the Android app.</span>
         </p>
       </div>
     `;

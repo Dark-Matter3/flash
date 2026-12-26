@@ -800,14 +800,25 @@ html.dark-mode .flash-demo__type {
   border: 1px solid rgba(226, 117, 0, 0.15);
 }
 
-.flash-demo__complete-beta a {
-  color: var(--demo-primary);
-  font-weight: 600;
-  text-decoration: underline;
+.flash-demo__complete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 8px;
+  background: #f59a3b;
+  color: #1a1a1a;
+  font-weight: 700;
+  font-size: 1rem;
+  text-align: center;
+  text-decoration: none;
 }
 
-.flash-demo__complete-beta a:hover {
-  color: var(--demo-primary-dark);
+.flash-demo__complete-button:focus-visible {
+  outline: 3px solid #22c7b8;
+  outline-offset: 2px;
 }
 
 /* ==========================================
@@ -905,4 +916,9 @@ html.dark-mode .flash-demo__type {
   html.dark-mode .demo-section .phone-screen {
     background: #1A1A1A;
   }
+}
+
+/* display rules above would otherwise override the hidden attribute */
+.flash-demo [hidden] {
+  display: none !important;
 }
