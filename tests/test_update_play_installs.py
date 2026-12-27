@@ -3,12 +3,15 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from scripts.update_play_installs import update_snapshot
+
+TODAY = date(2026, 11, 25)
 
 
 FIELDS = [
@@ -59,7 +62,7 @@ class UpdatePlayInstallsTests(unittest.TestCase):
             ]
         )
 
-        self.assertTrue(update_snapshot(self.source, self.output))
+        self.assertTrue(update_snapshot([self.source], self.output, TODAY))
         self.assertEqual(self.read_snapshot(), {"count": 1234, "reportDate": "2026-11-21"})
 
     def test_rejects_country_breakdown_without_replacing_snapshot(self):
@@ -79,7 +82,7 @@ class UpdatePlayInstallsTests(unittest.TestCase):
         )
 
         with self.assertRaisesRegex(ValueError, "app-wide"):
-            update_snapshot(self.source, self.output)
+            update_snapshot([self.source], self.output, TODAY)
 
         self.assertEqual(self.read_snapshot(), original)
 
@@ -94,7 +97,7 @@ class UpdatePlayInstallsTests(unittest.TestCase):
         self.write_report([row, row])
 
         with self.assertRaisesRegex(ValueError, "duplicate totals"):
-            update_snapshot(self.source, self.output)
+            update_snapshot([self.source], self.output, TODAY)
 
         self.assertFalse(self.output.exists())
 
@@ -115,7 +118,7 @@ class UpdatePlayInstallsTests(unittest.TestCase):
         )
 
         with self.assertRaisesRegex(ValueError, "older than the published"):
-            update_snapshot(self.source, self.output)
+            update_snapshot([self.source], self.output, TODAY)
 
         self.assertEqual(self.read_snapshot(), original)
 
@@ -133,7 +136,7 @@ class UpdatePlayInstallsTests(unittest.TestCase):
             encoding="utf-16",
         )
 
-        self.assertTrue(update_snapshot(self.source, self.output))
+        self.assertTrue(update_snapshot([self.source], self.output, TODAY))
         self.assertEqual(self.read_snapshot(), {"count": 1235, "reportDate": "2026-11-21"})
 
     def test_identical_snapshot_does_not_change_file(self):
@@ -152,7 +155,38 @@ class UpdatePlayInstallsTests(unittest.TestCase):
             ]
         )
 
-        self.assertFalse(update_snapshot(self.source, self.output))
+        self.assertFalse(update_snapshot([self.source], self.output, TODAY))
+        self.assertEqual(self.read_snapshot(), original)
+
+    def row(self, day, count):
+        return {
+            "Date": day,
+            "Package Name": "com.flashtech.flash",
+            "Total User Installs": count,
+            "Daily User Installs": "1",
+            "Country": "",
+        }
+
+    def test_a_new_month_is_read_together_with_the_last_one(self):
+        self.write_report([self.row("2026-10-31", "1200")])
+        previous = self.source.rename(self.root / "previous.csv")
+        self.write_report([self.row("2026-11-20", "1300")])
+
+        self.assertTrue(update_snapshot([previous, self.source], self.output, TODAY))
+        self.assertEqual(self.read_snapshot()["count"], 1300)
+
+    def test_rejects_an_empty_column_a_drop_and_a_stale_report(self):
+        original = {"count": 1300, "reportDate": "2026-11-18"}
+        self.output.parent.mkdir(parents=True)
+        self.output.write_text(json.dumps(original), encoding="utf-8")
+        for day, count, message in (
+            ("2026-11-20", "0", "not being filled"),
+            ("2026-11-20", "900", "lower than"),
+            ("2026-11-01", "1400", "days old"),
+        ):
+            self.write_report([self.row(day, count)])
+            with self.assertRaisesRegex(ValueError, message):
+                update_snapshot([self.source], self.output, TODAY)
         self.assertEqual(self.read_snapshot(), original)
 
 

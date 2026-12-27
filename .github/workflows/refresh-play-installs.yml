@@ -1,5 +1,6 @@
 name: Refresh Play install snapshot
 
+# Setup and troubleshooting: scripts/play-installs.md
 on:
   schedule:
     - cron: "17 6 * * *"
@@ -7,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: play-install-snapshot
@@ -15,54 +18,58 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    env:
+      # Secrets, so this public repository's logs mask them.
+      BUCKET: ${{ secrets.PLAY_REPORTS_BUCKET }}
+      PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+      SERVICE_ACCOUNT: ${{ secrets.PLAY_REPORTS_SERVICE_ACCOUNT }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
 
-      - name: Check Play Console configuration
+      - name: Check configuration
         id: configuration
         shell: bash
-        env:
-          EXPORT_URI: ${{ vars.PLAY_CONSOLE_APP_WIDE_EXPORT_URI }}
-          SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_CONSOLE_GCP_SERVICE_ACCOUNT_JSON }}
         run: |
-          set -euo pipefail
-          if [[ -z "$EXPORT_URI" || -z "$SERVICE_ACCOUNT_JSON" ]]; then
+          if [[ -z "$BUCKET" || -z "$PROVIDER" || -z "$SERVICE_ACCOUNT" ]]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Refresh skipped. Configure PLAY_CONSOLE_APP_WIDE_EXPORT_URI and PLAY_CONSOLE_GCP_SERVICE_ACCOUNT_JSON after verifying the app-wide Play Console export."
-            exit 0
+            echo "::warning::Refresh skipped: not configured yet. See scripts/play-installs.md."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-          if [[ "$EXPORT_URI" != gs://* || "$EXPORT_URI" == *"*"* ]]; then
-            echo "::error::PLAY_CONSOLE_APP_WIDE_EXPORT_URI must be one exact gs:// CSV object URI."
-            exit 1
-          fi
-          echo "ready=true" >> "$GITHUB_OUTPUT"
 
+      # Short-lived credentials: no key file is stored anywhere.
       - uses: google-github-actions/auth@v2
         if: steps.configuration.outputs.ready == 'true'
         with:
-          credentials_json: ${{ secrets.PLAY_CONSOLE_GCP_SERVICE_ACCOUNT_JSON }}
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.PLAY_REPORTS_SERVICE_ACCOUNT }}
 
       - uses: google-github-actions/setup-gcloud@v2
         if: steps.configuration.outputs.ready == 'true'
 
-      - name: Download configured app-wide export
+      - name: Download the two newest monthly reports
         if: steps.configuration.outputs.ready == 'true'
         shell: bash
-        env:
-          EXPORT_URI: ${{ vars.PLAY_CONSOLE_APP_WIDE_EXPORT_URI }}
         run: |
           set -euo pipefail
-          gcloud storage cp "$EXPORT_URI" "$RUNNER_TEMP/play-installs.csv"
+          pattern="gs://${BUCKET#gs://}/stats/installs/installs_com.flashtech.flash_*_overview.csv"
+          mapfile -t reports < <(gcloud storage ls "$pattern" | sort | tail -n 2)
+          [[ ${#reports[@]} -gt 0 ]] || { echo "::error::No overview report found."; exit 1; }
+          mkdir -p "$RUNNER_TEMP/reports"
+          gcloud storage cp "${reports[@]}" "$RUNNER_TEMP/reports/"
 
       - name: Validate and update public snapshot
         if: steps.configuration.outputs.ready == 'true'
-        run: python3 scripts/update_play_installs.py "$RUNNER_TEMP/play-installs.csv"
+        run: python3 scripts/update_play_installs.py "$RUNNER_TEMP"/reports/*.csv
 
       - name: Publish changed snapshot
+        id: publish
         if: steps.configuration.outputs.ready == 'true'
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git add data/play-installs.json
@@ -74,7 +81,23 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update verified Play install snapshot"
           git push origin main
+          # A push made with the workflow token does not rebuild GitHub Pages by itself.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null
+          echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Remove raw report
+      - name: Confirm the public website shows it
+        if: steps.publish.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 30); do
+            live=$(curl -fsS "https://flash.innkeray.com/data/play-installs.json?run=$GITHUB_RUN_ID" || true)
+            [[ "$live" == "$(cat data/play-installs.json)" ]] && exit 0
+            sleep 20
+          done
+          echo "::error::flash.innkeray.com did not update. Check the Cloudflare build."
+          exit 1
+
+      - name: Remove raw reports
         if: always()
-        run: rm -f "$RUNNER_TEMP/play-installs.csv"
+        run: rm -rf "$RUNNER_TEMP/reports"
