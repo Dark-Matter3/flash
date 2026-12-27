@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
+    inputs:
+      allow_lower:
+        description: Accept a total lower than the published one, after checking why
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -49,20 +54,24 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
         if: steps.configuration.outputs.ready == 'true'
 
-      - name: Download the two newest monthly reports
+      - name: Download every monthly overview report
         if: steps.configuration.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
           pattern="gs://${BUCKET#gs://}/stats/installs/installs_com.flashtech.flash_*_overview.csv"
-          mapfile -t reports < <(gcloud storage ls "$pattern" | sort | tail -n 2)
-          [[ ${#reports[@]} -gt 0 ]] || { echo "::error::No overview report found."; exit 1; }
           mkdir -p "$RUNNER_TEMP/reports"
-          gcloud storage cp "${reports[@]}" "$RUNNER_TEMP/reports/"
+          gcloud storage cp "$pattern" "$RUNNER_TEMP/reports/" \
+            || { echo "::error::No overview reports found."; exit 1; }
 
-      - name: Validate and update public snapshot
+      - name: Recompute and update the public snapshot
         if: steps.configuration.outputs.ready == 'true'
-        run: python3 scripts/update_play_installs.py "$RUNNER_TEMP"/reports/*.csv
+        env:
+          ALLOW_LOWER: ${{ inputs.allow_lower }}
+        run: |
+          flag=""
+          [[ "$ALLOW_LOWER" == "true" ]] && flag="--allow-lower"
+          python3 scripts/update_play_installs.py $flag "$RUNNER_TEMP"/reports/*.csv
 
       - name: Publish changed snapshot
         id: publish

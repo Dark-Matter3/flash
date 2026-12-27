@@ -3,191 +3,109 @@ import json
 import sys
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.update_play_installs import update_snapshot
+from scripts.update_play_installs import FIRST_REPORT_DATE, update_snapshot
 
-TODAY = date(2026, 11, 25)
+FIELDS = ["Date", "Package name", "Total User Installs", "Install events"]
+TODAY = FIRST_REPORT_DATE + timedelta(10)
 
 
-FIELDS = [
-    "Date",
-    "Package Name",
-    "Total User Installs",
-    "Daily User Installs",
-    "Country",
-]
+def day(offset, events="2", package="com.flashtech.flash"):
+    return {
+        "Date": (FIRST_REPORT_DATE + timedelta(offset)).isoformat(),
+        "Package name": package,
+        "Total User Installs": "0",
+        "Install events": events,
+    }
 
 
 class UpdatePlayInstallsTests(unittest.TestCase):
     def setUp(self):
-        self.temporary_directory = tempfile.TemporaryDirectory()
-        self.root = Path(self.temporary_directory.name)
-        self.source = self.root / "play-installs.csv"
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
         self.output = self.root / "data" / "play-installs.json"
 
-    def tearDown(self):
-        self.temporary_directory.cleanup()
-
-    def write_report(self, rows, encoding="utf-8"):
-        with self.source.open("w", encoding=encoding, newline="") as file:
-            writer = csv.DictWriter(file, fieldnames=FIELDS)
+    def report(self, name, rows, fields=FIELDS):
+        path = self.root / name
+        with path.open("w", encoding="utf-16", newline="") as file:
+            writer = csv.DictWriter(file, fieldnames=fields, extrasaction="ignore")
             writer.writeheader()
             writer.writerows(rows)
+        return path
 
-    def read_snapshot(self):
+    def publish(self, count, offset, **extra):
+        self.output.parent.mkdir(parents=True, exist_ok=True)
+        snapshot = {"count": count, "reportDate": day(offset)["Date"], **extra}
+        self.output.write_text(json.dumps(snapshot), encoding="utf-8")
+        return snapshot
+
+    def run_update(self, *reports, **options):
+        return update_snapshot(list(reports), self.output, TODAY, **options)
+
+    def read(self):
         return json.loads(self.output.read_text(encoding="utf-8"))
 
-    def test_uses_latest_cumulative_total_not_daily_installs(self):
-        self.write_report(
-            [
-                {
-                    "Date": "2026-11-20",
-                    "Package Name": "com.flashtech.flash",
-                    "Total User Installs": "1200",
-                    "Daily User Installs": "5000",
-                    "Country": "",
-                },
-                {
-                    "Date": "2026-11-21",
-                    "Package Name": "com.flashtech.flash",
-                    "Total User Installs": "1,234",
-                    "Daily User Installs": "9000",
-                    "Country": "",
-                },
-            ]
+    def assert_rejected(self, message, *reports):
+        before = self.output.read_text() if self.output.exists() else None
+        with self.assertRaisesRegex(ValueError, message):
+            self.run_update(*reports)
+        self.assertEqual(self.output.read_text() if self.output.exists() else None, before)
+
+    def test_sums_every_month_and_counts_a_repeated_day_once(self):
+        first = self.report("a.csv", [day(0, "3"), day(1, "4")])
+        second = self.report("b.csv", [day(1, "4"), day(2, "1,000")])
+        self.assertTrue(self.run_update(first, second))
+        self.assertEqual(
+            self.read(),
+            {"count": 1007, "reportDate": day(2)["Date"], "metric": "install_events"},
+        )
+        self.assertFalse(self.run_update(first, second))
+
+    def test_rejects_partial_or_contradictory_history(self):
+        self.publish(1, 0)
+        self.assert_rejected("must start", self.report("a.csv", [day(1), day(2)]))
+        self.assert_rejected("missing", self.report("b.csv", [day(0), day(2)]))
+        self.assert_rejected(
+            "disagree",
+            self.report("c.csv", [day(0)]),
+            self.report("d.csv", [day(0, "9")]),
         )
 
-        self.assertTrue(update_snapshot([self.source], self.output, TODAY))
-        self.assertEqual(self.read_snapshot(), {"count": 1234, "reportDate": "2026-11-21"})
-
-    def test_rejects_country_breakdown_without_replacing_snapshot(self):
-        original = {"count": 1234, "reportDate": "2026-11-20"}
-        self.output.parent.mkdir(parents=True)
-        self.output.write_text(json.dumps(original), encoding="utf-8")
-        self.write_report(
-            [
-                {
-                    "Date": "2026-11-21",
-                    "Package Name": "com.flashtech.flash",
-                    "Total User Installs": "1235",
-                    "Daily User Installs": "1",
-                    "Country": "US",
-                }
-            ]
+    def test_rejects_bad_files(self):
+        self.assert_rejected("Invalid Install events", self.report("a.csv", [day(0, "")]))
+        self.assert_rejected("No install reports", self.report("b.csv", [day(0, package="x")]))
+        self.assert_rejected("missing a required", self.report("c.csv", [day(0)], FIELDS[:3]))
+        self.assert_rejected(
+            "breakdown",
+            self.report("d.csv", [{**day(0), "Country": "US"}], FIELDS + ["Country"]),
         )
+        short = self.root / "e.csv"
+        short.write_text("Date,Package name,Install events\n2026-03-16,com.flashtech.flash\n")
+        self.assert_rejected("malformed", short)
 
-        with self.assertRaisesRegex(ValueError, "app-wide"):
-            update_snapshot([self.source], self.output, TODAY)
+    def test_rejects_stale_and_older_reports(self):
+        report = self.report("a.csv", [day(0), day(1)])
+        with self.assertRaisesRegex(ValueError, "days old"):
+            update_snapshot([report], self.output, FIRST_REPORT_DATE + timedelta(30))
+        self.publish(4, 5)
+        self.assert_rejected("older than", report)
 
-        self.assertEqual(self.read_snapshot(), original)
+    def test_a_lower_total_needs_a_person_to_accept_it(self):
+        self.publish(50, 1, metric="install_events")
+        report = self.report("a.csv", [day(0), day(1)])
+        self.assert_rejected("lower than", report)
+        self.assertTrue(self.run_update(report, allow_lower=True))
 
-    def test_rejects_duplicate_dates(self):
-        row = {
-            "Date": "2026-11-21",
-            "Package Name": "com.flashtech.flash",
-            "Total User Installs": "1235",
-            "Daily User Installs": "1",
-            "Country": "",
-        }
-        self.write_report([row, row])
-
-        with self.assertRaisesRegex(ValueError, "duplicate totals"):
-            update_snapshot([self.source], self.output, TODAY)
-
-        self.assertFalse(self.output.exists())
-
-    def test_older_export_preserves_published_count_and_date(self):
-        original = {"count": 1300, "reportDate": "2026-11-22"}
-        self.output.parent.mkdir(parents=True)
-        self.output.write_text(json.dumps(original), encoding="utf-8")
-        self.write_report(
-            [
-                {
-                    "Date": "2026-11-21",
-                    "Package Name": "com.flashtech.flash",
-                    "Total User Installs": "1235",
-                    "Daily User Installs": "1",
-                    "Country": "",
-                }
-            ]
-        )
-
-        with self.assertRaisesRegex(ValueError, "older than the published"):
-            update_snapshot([self.source], self.output, TODAY)
-
-        self.assertEqual(self.read_snapshot(), original)
-
-    def test_utf16_export_is_supported(self):
-        self.write_report(
-            [
-                {
-                    "Date": "2026-11-21",
-                    "Package Name": "com.flashtech.flash",
-                    "Total User Installs": "1235",
-                    "Daily User Installs": "1",
-                    "Country": "",
-                }
-            ],
-            encoding="utf-16",
-        )
-
-        self.assertTrue(update_snapshot([self.source], self.output, TODAY))
-        self.assertEqual(self.read_snapshot(), {"count": 1235, "reportDate": "2026-11-21"})
-
-    def test_identical_snapshot_does_not_change_file(self):
-        original = {"count": 1235, "reportDate": "2026-11-21"}
-        self.output.parent.mkdir(parents=True)
-        self.output.write_text(json.dumps(original) + "\n", encoding="utf-8")
-        self.write_report(
-            [
-                {
-                    "Date": "2026-11-21",
-                    "Package Name": "com.flashtech.flash",
-                    "Total User Installs": "1235",
-                    "Daily User Installs": "1",
-                    "Country": "",
-                }
-            ]
-        )
-
-        self.assertFalse(update_snapshot([self.source], self.output, TODAY))
-        self.assertEqual(self.read_snapshot(), original)
-
-    def row(self, day, count):
-        return {
-            "Date": day,
-            "Package Name": "com.flashtech.flash",
-            "Total User Installs": count,
-            "Daily User Installs": "1",
-            "Country": "",
-        }
-
-    def test_a_new_month_is_read_together_with_the_last_one(self):
-        self.write_report([self.row("2026-10-31", "1200")])
-        previous = self.source.rename(self.root / "previous.csv")
-        self.write_report([self.row("2026-11-20", "1300")])
-
-        self.assertTrue(update_snapshot([previous, self.source], self.output, TODAY))
-        self.assertEqual(self.read_snapshot()["count"], 1300)
-
-    def test_rejects_an_empty_column_a_drop_and_a_stale_report(self):
-        original = {"count": 1300, "reportDate": "2026-11-18"}
-        self.output.parent.mkdir(parents=True)
-        self.output.write_text(json.dumps(original), encoding="utf-8")
-        for day, count, message in (
-            ("2026-11-20", "0", "not being filled"),
-            ("2026-11-20", "900", "lower than"),
-            ("2026-11-01", "1400", "days old"),
-        ):
-            self.write_report([self.row(day, count)])
-            with self.assertRaisesRegex(ValueError, message):
-                update_snapshot([self.source], self.output, TODAY)
-        self.assertEqual(self.read_snapshot(), original)
+    def test_the_change_of_metric_replaces_a_hand_entered_number(self):
+        self.publish(741, 1)
+        self.assertTrue(self.run_update(self.report("a.csv", [day(0), day(1)])))
+        self.assertEqual(self.read()["count"], 4)
 
 
 if __name__ == "__main__":

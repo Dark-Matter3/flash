@@ -92,7 +92,7 @@ async function initInstallCounter() {
   const finalValue = numberFormat.format(count);
 
   digits.textContent = '0';
-  accessibleCount.textContent = `${finalValue} Google Play installs`;
+  accessibleCount.textContent = `${finalValue} Google Play installations`;
   reportTime.dateTime = reportDate;
   reportTime.textContent = `As of ${dateFormat.format(date)}`;
 
