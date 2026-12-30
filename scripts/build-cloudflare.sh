@@ -57,6 +57,7 @@ for screen in question feedback library; do
     cp "assets/flash-${screen}-${width}.webp" "$STAGE/assets/"
   done
 done
+cp assets/flash-app-*.webp "$STAGE/assets/"
 cp js/*.js "$STAGE/js/"
 cp data/play-installs.json "$STAGE/data/"
 

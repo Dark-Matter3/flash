@@ -1975,3 +1975,8 @@ h2::after {
 
 /* Text links keep a touch target of at least 24px. */
 .navbar li a,.ios-waitlist-link,.footer-links a,.footer-legal a,.footer-founder a{display:inline-block;min-height:24px;padding-block:3px}
+
+/* Full-screen captures, shown in pairs */
+.review-sequence .capture-pair{grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.capture-pair img{width:100%;max-width:250px}
+@media(max-width:900px){.review-sequence .capture-pair{width:100%;max-width:520px;margin-inline:auto;gap:12px}.capture-pair img{width:100%}}
