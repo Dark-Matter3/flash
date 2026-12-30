@@ -52,6 +52,11 @@ cp index.html privacy.html privacy-tr.html privacy-es.html terms.html styles.css
 mkdir -p "$STAGE/assets/fonts"
 cp assets/fonts/* "$STAGE/assets/fonts/"
 cp assets/*.png assets/*.svg "$STAGE/assets/"
+for screen in question feedback library; do
+  for width in 360 720; do
+    cp "assets/flash-${screen}-${width}.webp" "$STAGE/assets/"
+  done
+done
 cp js/*.js "$STAGE/js/"
 cp data/play-installs.json "$STAGE/data/"
 

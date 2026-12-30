@@ -1952,3 +1952,26 @@ h2::after {
     }
 }
 
+
+/* Genuine Android screenshots */
+.hero .capture,.review-sequence .capture{margin:0;display:grid;place-items:center;min-width:0}
+.capture img{display:block;width:min(100%,305px);height:auto;border-radius:22px;box-shadow:0 14px 42px #38170021}
+.hero .hero-content h1{font:720 clamp(36px,4.6vw,64px)/1.08 system-ui,sans-serif;letter-spacing:-.045em;max-width:16ch;text-wrap:balance}
+.hero .hero-tagline,.review-sequence p{font-size:18px;line-height:1.55;max-width:42ch}
+.hero .btn-primary{background:#ad4800;color:white;border-color:#ad4800}
+.review-sequence article{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:55px 0;border-bottom:1px solid var(--card-border)}
+.review-sequence article:nth-child(2) figure{order:2}
+.review-sequence h2{font-size:clamp(30px,3.3vw,48px);line-height:1.1;margin-bottom:16px;text-align:left}
+@media(max-width:900px){
+ .hero .hero-content h1,.hero .hero-tagline{margin-inline:auto}
+ .hero .hero-content{text-align:center}
+ .hero .hero-cta{justify-content:center}
+ .hero .install-counter:not([hidden]){justify-items:center}
+ .review-sequence article{display:flex;flex-direction:column-reverse;gap:24px;text-align:center;padding:34px 0}
+ .review-sequence article:nth-child(2) figure{order:0}
+ .review-sequence h2{text-align:center}
+ .capture img{width:min(74vw,305px)}
+}
+
+/* Text links keep a touch target of at least 24px. */
+.navbar li a,.ios-waitlist-link,.footer-links a,.footer-legal a,.footer-founder a{display:inline-block;min-height:24px;padding-block:3px}

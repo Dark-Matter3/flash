@@ -12,16 +12,16 @@
     <meta property="og:title" content="Flash | Practice English and Spanish Vocabulary">
     <meta property="og:description" content="Practice English or Spanish vocabulary with Flash. Try the playable vocabulary demo, then keep practicing on Android.">
     <meta property="og:url" content="https://flash.innkeray.com/">
-    <meta property="og:image" content="https://flash.innkeray.com/assets/flash-social-preview-v2.png">
-    <meta property="og:image:alt" content="Flash wordmark and Practice English and Spanish beside the Android home screen with its orange Play button.">
+    <meta property="og:image" content="https://flash.innkeray.com/assets/flash-social-preview-v3.png">
+    <meta property="og:image:alt" content="Flash: practice English or Spanish. An Android question card and its answer feedback.">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Flash | Practice English and Spanish Vocabulary">
     <meta name="twitter:description" content="Practice English or Spanish vocabulary with Flash. Try the playable vocabulary demo, then keep practicing on Android.">
-    <meta name="twitter:image" content="https://flash.innkeray.com/assets/flash-social-preview-v2.png">
-    <meta name="twitter:image:alt" content="Flash wordmark and Practice English and Spanish beside the Android home screen with its orange Play button.">
-    <link rel="stylesheet" href="styles.css?v=play-installs-1">
+    <meta name="twitter:image" content="https://flash.innkeray.com/assets/flash-social-preview-v3.png">
+    <meta name="twitter:image:alt" content="Flash: practice English or Spanish. An Android question card and its answer feedback.">
+    <link rel="stylesheet" href="styles.css?v=captures-1">
     <link rel="stylesheet" href="demo.css?v=short-demo-1">
     <link rel="stylesheet" href="assets/fonts/fonts.css">
     <link rel="stylesheet" href="consent.css">
@@ -53,12 +53,12 @@
     <section class="hero" id="hero">
         <div class="container">
             <div class="hero-content">
-                <h1>Make English and Spanish a daily habit.</h1>
-                <p class="hero-tagline">Flash is a mobile language-learning app that helps you acquire vocabulary and sentence patterns through short, adaptive sessions, so you retain what you practice.</p>
+                <h1>Practice English or Spanish in short sessions.</h1>
+                <p class="hero-tagline">Match a word with its synonym or opposite, check your answer, and see the word used in an example.</p>
                 <div class="hero-cta" id="download">
                     <span class="anchor-alias" id="beta" aria-hidden="true"></span>
                     <a class="btn btn-primary btn-lg" href="https://play.google.com/store/apps/details?id=com.flashtech.flash" target="_blank" rel="noopener">Get Flash on Google Play</a>
-                    <a class="btn btn-secondary btn-lg" href="#flash-demo">Try Demo</a>
+                    <a class="btn btn-secondary btn-lg" href="#flash-demo">Try the demo</a>
                 </div>
                 <a href="#ios-waitlist" class="ios-waitlist-link" data-open-ios-waitlist>Request iPhone beta access</a>
                 <div class="install-counter" id="install-counter" hidden>
@@ -67,40 +67,13 @@
                     <span aria-hidden="true">Google Play installations</span>
                     <time id="install-report-date"></time>
                 </div>
-                <p class="hero-note">Available on Android in English and Spanish.</p>
             </div>
-            <div class="hero-visual">
-                <a class="hero-image-link" href="#flash-demo" aria-label="Try the Flash demo">
-                    <img
-                        class="hero-screenshot"
-                        src="assets/Screenshot_20260422_172936.png"
-                        alt="Flash home screen showing the practice mode selector, progress, and Play button"
-                        width="280"
-                        height="622"
-                        fetchpriority="high"
-                    >
-                </a>
-            </div>
+            <figure class="hero-visual capture"><img src="assets/flash-question-720.webp" srcset="assets/flash-question-360.webp 360w, assets/flash-question-720.webp 720w" sizes="(max-width: 520px) 74vw, 305px" width="720" height="853" alt="Flash asks for a synonym of “comprehensive” and offers two answers: innovative and thorough" fetchpriority="high"></figure>
         </div>
     </section>
-
-    <section class="library-showcase" id="what-next" aria-labelledby="library-showcase-title">
-        <div class="container library-showcase__grid">
-            <figure class="library-showcase__figure">
-                <img src="assets/flash-library.png" alt="Flash Library My Words screen with saved vocabulary and learning levels" width="1080" height="2400" loading="lazy">
-                <figcaption>Flash Library, My Words tab.</figcaption>
-            </figure>
-            <div class="library-showcase__copy">
-                <p class="library-showcase__eyebrow">IN THE APP</p>
-                <h2 id="library-showcase-title">Keep unlocked words within reach.</h2>
-                <p>Open My Words to find vocabulary again and return to it when you want another look.</p>
-            </div>
-        </div>
-    </section>
-
     <section class="demo-section" id="demo-section" aria-labelledby="demo-section-title">
         <div class="container">
-            <h2 class="demo-section__title" id="demo-section-title">Find the word that fits.</h2>
+            <h2 class="demo-section__title" id="demo-section-title">Try eight English questions.</h2>
             <section class="flash-demo" id="flash-demo" aria-label="Flash practice demo">
                 <!-- Content dynamically generated by demo.js -->
                 <noscript>
@@ -109,6 +82,11 @@
             </section>
         </div>
     </section>
+    <section id="what-next" class="review-sequence container" aria-label="Feedback and review">
+      <article><figure class="capture"><img src="assets/flash-feedback-720.webp" srcset="assets/flash-feedback-360.webp 360w, assets/flash-feedback-720.webp 720w" sizes="(max-width: 520px) 74vw, 305px" width="720" height="853" alt="Flash marks the answer correct and shows the meaning of “comprehensive”, an example, a synonym and opposites" loading="lazy"></figure><div><h2>Check your answer.</h2><p>See the meaning, an example and related words before you move on.</p></div></article>
+      <article><figure class="capture"><img src="assets/flash-library-720.webp" srcset="assets/flash-library-360.webp 360w, assets/flash-library-720.webp 720w" sizes="(max-width: 520px) 74vw, 305px" width="720" height="1500" alt="Flash Library, My Words tab, listing saved words with their levels" loading="lazy"></figure><div><h2>Find a word again.</h2><p>Sign in, then open My Words in your Library to revisit vocabulary you’ve unlocked.</p></div></article>
+    </section>
+
 
     <!-- ============================================================
          ACCOUNT DELETION
@@ -224,7 +202,7 @@
     <!-- Founder Infra Kit Modules -->
     <script src="js/logger.js"></script>
     <script src="js/theme.js"></script>
-    
+
     <script src="consent.js?v=1"></script>
     <script src="script.js?v=consent-1"></script>
     <script defer src="demo.js?v=short-demo-1"></script>
